@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- Pick the theme here: data-theme="dark" (default) or "light". -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Double-blind: no venue, paper number or author names anywhere, this
+     title included. -->
+<title>EVS Display Sim</title>
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="dist/deck.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="scene" aria-hidden="true"></canvas>
+<svg id="hud" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+
+<main id="slides" data-slot="5">
+
+<!-- One slide: the sandbox. The 3D rig fills the stage; the controls (left), the sensor views and read-outs
+     (right) and the time bar (bottom) sit around it. Everything is driven by src/sim (a port of
+     ~/Desktop/event_attack/sim) and wired in src/project.js. -->
+<section class="slide" id="sandbox" data-shots="rig" data-chrome="off" data-title="Display to event camera" data-duration="300">
+  <p class="block eyebrow r" style="left:48px; top:24px">EventMirage · simulator</p>
+  <h1 class="block h2 title r" style="left:48px; top:79px">Display → event camera, in 3D</h1>
+  <p class="block capsule glow interf r load-error" id="load-error" hidden style="left:476px; top:240px"></p>
+
+  <aside class="block r card controls" data-hand style="left:48px; top:150px; width:400px">
+    <div class="ctl">
+      <span class="lbl">Camera</span>
+      <div class="seg" data-seg="rig"><button data-value="evk4">EVK4</button><button data-value="genx320">GENX320</button></div>
+    </div>
+    <div class="ctl proj-only">
+      <span class="lbl">Filter</span>
+      <div class="seg" data-seg="filter"><button data-value="trail_afk">Trail+AFK</button><button data-value="stc">STC</button><button data-value="stc_afk">STC+AFK</button></div>
+    </div>
+    <div class="ctl">
+      <span class="lbl">Display</span>
+      <div class="seg" data-seg="light"><button data-value="tv">TV</button><button data-value="projector">Projector</button></div>
+    </div>
+    <div class="ctl">
+      <span class="lbl">Figure <span class="key-rec">recorded</span></span>
+      <div class="thumbs"></div>
+    </div>
+    <div class="ctl proj-only">
+      <span class="lbl">Colour <output id="v-value"></output></span>
+      <div class="swatches"></div>
+      <input type="range" id="c-value" min="0.0526" max="1" step="0.0526" aria-label="Projected colour's brightness">
+    </div>
+    <div class="ctl">
+      <span class="lbl">Distance <output id="v-distance"></output></span>
+      <input type="range" id="c-distance" aria-label="Camera distance">
+    </div>
+    <div class="ctl">
+      <span class="lbl">Thickness <output id="v-thickness"></output></span>
+      <input type="range" id="c-thickness" step="1" aria-label="The injector's band thickness (kernel side, display pixels)">
+    </div>
+    <div class="ctl">
+      <span class="lbl">View angle <output id="v-yaw"></output></span>
+      <input type="range" id="c-yaw" step="1" aria-label="Display turned about its vertical axis">
+    </div>
+    <button id="match" class="wide">Match recording</button>
+  </aside>
+
+  <div class="block r seg presets" data-seg="preset" style="left:476px; top:150px">
+    <button data-value="overview">Overview</button><button data-value="body">Camera</button><button data-value="camera">Its view</button><button data-value="sensor">Sensor die</button>
+  </div>
+
+  <div class="block r street" data-hand style="left:476px; top:216px">
+    <span class="lbl">Traffic</span>
+    <div class="seg" data-seg="traffic"><button data-value="off">Off</button><button data-value="light">Light</button><button data-value="busy">Busy</button></div>
+    <span class="lbl">Road</span>
+    <div class="seg" data-seg="road"><button data-value="behind">Behind</button><button data-value="front">In front</button></div>
+  </div>
+
+  <div class="block r timebar" data-hand style="left:476px; top:832px">
+    <div class="seg" data-seg="speed"><button data-value="0">×1/100</button><button data-value="1">×1/30</button><button data-value="2">Real time</button></div>
+    <button id="pause">Pause</button>
+    <button id="restart" aria-label="Restart the flicker">Restart</button>
+  </div>
+  <div class="block r card timecard" style="left:476px; top:890px; width:536px">
+    <div class="clock">
+      <span class="k">Sim time</span>
+      <span class="t" data-readout="clock">0 ms</span>
+      <span class="n" data-readout="speedNote"></span>
+    </div>
+    <div class="timing">
+      <span class="lbl" data-readout="timingTitle"></span>
+      <svg data-widget="timing"></svg>
+    </div>
+  </div>
+
+  <div class="block r card sensor" style="left:1212px; top:112px; width:668px">
+    <div class="head">
+      <span class="capsule" data-readout="simCaption">Simulated · live</span>
+      <span class="legend"><i class="on"></i>ON <i class="off"></i>OFF</span>
+      <div class="seg small" data-seg="view"><button data-value="live">Live</button><button data-value="window">50 ms</button></div>
+    </div>
+    <canvas data-widget="sensor" aria-label="Simulated events on the sensor"></canvas>
+    <p class="silence" data-readout="silence"></p>
+    <div class="foot">
+      <span class="probe" data-readout="probe"></span>
+    </div>
+  </div>
+
+  <div class="block r compare" style="left:1212px; top:618px">
+    <figure class="pane">
+      <canvas data-widget="simcrop" aria-label="The figure, simulated"></canvas>
+      <figcaption class="capsule">Simulated</figcaption>
+    </figure>
+    <figure class="pane real">
+      <canvas data-widget="realcrop" aria-label="The figure, recorded"></canvas>
+      <figcaption data-readout="realCaption">Real</figcaption>
+      <p class="note" data-readout="realNote"></p>
+    </figure>
+  </div>
+
+  <dl class="block r stats" style="left:1212px; top:900px; width:668px">
+    <div><dt>Display on sensor</dt><dd data-readout="panel">—</dd></div>
+    <div><dt>Nominal band</dt><dd data-readout="stroke">—</dd></div>
+    <div><dt>Figure height</dt><dd data-readout="figheight">—</dd></div>
+    <div class="wide"><dt>Events <span data-readout="figureUnit">per transition</span></dt><dd data-readout="figure">—</dd></div>
+    <div class="wide"><dt>Background per 50 ms</dt><dd data-readout="background">—</dd></div>
+  </dl>
+
+  <aside class="notes">A sandbox: the event_attack simulator's forward model in 3D. (Pick a camera, a display and a figure; drag the 3D view to turn it, scroll to zoom; point at the sensor view to follow one pixel back to the display.)</aside>
+</section>
+
+</main>
+
+<!-- The hint chip for interactive steps: bottom left, or bottom right with
+     data-side="right" here (or data-hint="right" on one slide). -->
+<div class="block chip" id="hint" style="opacity:0"><span></span></div>
+<!-- Reader mode (optional): captions from the notes. Turn it on with
+     ?reader, the key R, or data-reader="on" on the html element. -->
+<div id="caption" aria-live="polite"><p></p></div>
+<div id="start"><p>Click to start · → next · ← back · F full screen</p></div>
+
+<footer class="chrome" id="chrome">
+  <div class="logos"><!-- Logos here when not double-blind --></div>
+  <span>EVS display simulator</span>
+  <span class="num" id="counter">01 / 01</span>
+  <div class="progress"><span id="progress"></span></div>
+</footer>
+<div id="blackout"></div>
+</div>
+<script src="dist/deck.js"></script>
+</body>
+</html>
